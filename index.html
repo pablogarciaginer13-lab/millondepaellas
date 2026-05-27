@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Gran Paella del Borni y el Pechu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #ffd36e, #ff9f43);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #2d1b00;
+    }
+
+    .game {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 3rem;
+      margin-bottom: 15px;
+      text-shadow: 3px 3px 0 #fff3;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+
+    .characters {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .character {
+      background: #fff6d8;
+      border: 4px solid #8f5a00;
+      border-radius: 25px;
+      padding: 15px;
+      width: 280px;
+      text-align: center;
+      box-shadow: 0 8px 0 #8f5a00;
+    }
+
+    .face {
+      font-size: 4rem;
+      margin-bottom: 10px;
+    }
+
+    .speech {
+      background: white;
+      padding: 12px;
+      border-radius: 15px;
+      margin-top: 10px;
+      min-height: 70px;
+      font-weight: bold;
+    }
+
+    .kitchen {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.92);
+      border-radius: 25px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .paella-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .paella-pan {
+      width: 320px;
+      height: 320px;
+      background: #444;
+      border-radius: 50%;
+      border: 12px solid #222;
+      position: relative;
+      overflow: hidden;
+      margin: 20px 0;
+      transition: 0.4s;
+    }
+
+    .rice {
+      position: absolute;
+      inset: 20px;
+      border-radius: 50%;
+      background: #f0d36a;
+      opacity: 0;
+      transition: 0.5s;
+    }
+
+    .ingredient {
+      position: absolute;
+      font-size: 2rem;
+      animation: pop 0.4s ease;
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    .ingredients {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    button {
+      border: none;
+      padding: 14px;
+      border-radius: 16px;
+      background: #ffb703;
+      color: #2d1b00;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 5px 0 #c27d00;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c27d00;
+    }
+
+    button:disabled {
+      background: #bbb;
+      box-shadow: 0 5px 0 #888;
+      cursor: not-allowed;
+    }
+
+    .meter {
+      height: 28px;
+      background: #ddd;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 15px;
+      border: 3px solid #555;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffde59, #ff7b00);
+      transition: 0.5s;
+    }
+
+    .log {
+      margin-top: 15px;
+      background: #fff3d1;
+      border-radius: 15px;
+      padding: 12px;
+      height: 160px;
+      overflow-y: auto;
+      border: 3px dashed #cc8c00;
+    }
+
+    .log p {
+      margin-bottom: 8px;
+    }
+
+    .victory {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .victory-box {
+      background: white;
+      padding: 40px;
+      border-radius: 30px;
+      text-align: center;
+      max-width: 500px;
+      animation: pop 0.5s ease;
+    }
+
+    .victory-box h2 {
+      font-size: 2.8rem;
+      margin-bottom: 15px;
+    }
+
+    .big-paella {
+      font-size: 6rem;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 800px) {
+      .kitchen {
+        grid-template-columns: 1fr;
+      }
+
+      .paella-pan {
+        width: 260px;
+        height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <h1>🥘 La Última Paella de Valencia</h1>
+    <p class="subtitle">En el año 2088... los villanos Congelín, Chef sin Alma y la Marquesa del Microondas liberaron langostas africanas mutantes 🦗 para destruir los cultivos de arroz de Valencia. Su plan: dominar el mundo con comida precocinada. Solo Ademuz resiste...</p>
+
+    <div class="characters">
+      <div class="character">
+        <div class="face">🧔</div>
+        <h2>El Borni</h2>
+        <div class="speech" id="borniSpeech">
+          ¡Pechu! ¡Las langostas africanas han destruido los arrozales!
+        </div>
+      </div>
+
+      <div class="character">
+        <div class="face">🧢</div>
+        <h2>El Pechu</h2>
+        <div class="speech" id="pechuSpeech">
+          Si Valencia cae, la paella desaparecerá para siempre...
+        </div>
+      </div>
+    </div>
+
+    <div class="kitchen">
+      <div class="panel paella-zone">
+        <h2>Tu Paella</h2>
+
+        <div class="paella-pan" id="pan">
+          <div class="rice" id="rice"></div>
+        </div>
+
+        <p><strong>Punto de cocción</strong></p>
+        <div class="meter">
+          <div class="meter-fill" id="cookBar"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Supervivencia Paellera</h2>
+
+        <div class="ingredients">
+          <button onclick="addIngredient('aceite','🫒')">Añadir aceite</button>
+          <button onclick="addIngredient('pollo','🍗')">Añadir pollo</button>
+          <button onclick="addIngredient('judias','🫛')">Añadir judías</button>
+          <button onclick="addIngredient('arroz','🍚')">Añadir arroz</button>
+          <button onclick="addIngredient('azafran','🌼')">Añadir azafrán</button>
+          <button onclick="addIngredient('marisco','🦐')">Añadir marisco</button>
+          <button onclick="stirPaella()">Remover</button>
+          <button onclick="cookPaella()">Subir fuego 🔥</button>
+          <button onclick="fightLocusts()">Luchar contra langostas 🦗</button>
+          <button onclick="travelToAdemuz()">Viajar a Ademuz 🏔️</button>
+        </div>
+
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="victory" id="victory">
+    <div class="victory-box">
+      <h2>¡HUÍDA HACIA ADEMUZ!</h2>
+      <div class="big-paella">🥘✨</div>
+      <p>Valencia ha caído bajo el dominio de Congelín, Chef sin Alma y la Marquesa del Microondas. Pero el Borni y el Pechu han logrado escapar a Ademuz con las últimas semillas de arroz. La batalla continuará en el siguiente libro... 🥘⚔️</p>
+      <br>
+      <button onclick="restartGame()">Cocinar otra paella</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== SISTEMA DE NIVELES DE ACCIÓN =====
+    let currentLevel = 1;
+    let playerHP = 100;
+    let enemiesDefeated = 0;
+    let touchX = 0;
+    let touchY = 0;
+
+    const actionContainer = document.createElement('div');
+    actionContainer.innerHTML = `
+      <style>
+        #actionGame {
+          position: relative;
+          width: 100%;
+          height: 420px;
+          background: linear-gradient(180deg,#ffd166,#ef476f);
+          border-radius: 25px;
+          overflow: hidden;
+          margin-top: 25px;
+          border: 6px solid #5a2a00;
+          touch-action: none;
+        }
+
+        #player {
+          position: absolute;
+          width: 70px;
+          height: 70px;
+          left: 40px;
+          top: 180px;
+          border-radius: 50%;
+          background: #fff3;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-size: 3rem;
+          transition: 0.08s linear;
+        }
+
+        .enemy {
+          position:absolute;
+          width:65px;
+          height:65px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-size:2.5rem;
+          border-radius:50%;
+          background:#0002;
+        }
+
+        #hud {
+          display:flex;
+          justify-content:space-between;
+          gap:10px;
+          margin-top:10px;
+          flex-wrap:wrap;
+        }
+
+        .hudBox {
+          background:white;
+          padding:10px 16px;
+          border-radius:16px;
+          font-weight:bold;
+        }
+
+        #mobileControls {
+          display:grid;
+          grid-template-columns:repeat(3,80px);
+          gap:10px;
+          justify-content:center;
+          margin-top:20px;
+        }
+
+        .controlBtn {
+          height:80px;
+          border-radius:20px;
+          font-size:2rem;
+          border:none;
+          background:#fff;
+          box-shadow:0 5px 0 #999;
+        }
+      </style>
+
+      <div class="panel">
+        <h2>⚔️ Modo Acción: Defensa de la Paella</h2>
+
+        <div id="actionGame">
+          <div id="player">🥘</div>
+        </div>
+
+        <div id="hud">
+          <div class="hudBox">❤️ Vida: <span id="hp">100</span></div>
+          <div class="hudBox">🗺️ Nivel: <span id="lvl">1</span></div>
+          <div class="hudBox">☠️ Enemigos: <span id="kills">0</span></div>
+        </div>
+
+        <div id="mobileControls">
+          <button class="controlBtn" ontouchstart="movePlayer('up')">⬆️</button>
+          <button class="controlBtn" ontouchstart="attackEnemy()">🔥</button>
+          <button class="controlBtn" ontouchstart="movePlayer('right')">➡️</button>
+          <button class="controlBtn" ontouchstart="movePlayer('left')">⬅️</button>
+          <button class="controlBtn" ontouchstart="specialAttack()">💥</button>
+          <button class="controlBtn" ontouchstart="movePlayer('down')">⬇️</button>
+        </div>
+      </div>
+    `;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelector('.game').appendChild(actionContainer);
+      setupActionMode();
+    });
+
+    function setupActionMode() {
+      const game = document.getElementById('actionGame');
+      const player = document.getElementById('player');
+
+      let px = 40;
+      let py = 180;
+
+      function updatePlayer() {
+        player.style.left = px + 'px';
+        player.style.top = py + 'px';
+      }
+
+      window.movePlayer = function(dir) {
+        const speed = 25;
+
+        if (dir === 'up') py -= speed;
+        if (dir === 'down') py += speed;
+        if (dir === 'left') px -= speed;
+        if (dir === 'right') px += speed;
+
+        px = Math.max(0, Math.min(px, game.clientWidth - 70));
+        py = Math.max(0, Math.min(py, game.clientHeight - 70));
+
+        updatePlayer();
+      }
+
+      game.addEventListener('touchmove', e => {
+        const rect = game.getBoundingClientRect();
+        px = e.touches[0].clientX - rect.left - 35;
+        py = e.touches[0].clientY - rect.top - 35;
+        updatePlayer();
+      });
+
+      function spawnEnemy() {
+        const enemy = document.createElement('div');
+        enemy.className = 'enemy';
+
+        const enemies = ['🦗','❄️','📺','🍕','🥶'];
+        enemy.textContent = enemies[Math.floor(Math.random()*enemies.length)];
+
+        enemy.style.left = Math.random() * (game.clientWidth - 70) + 'px';
+        enemy.style.top = Math.random() * (game.clientHeight - 70) + 'px';
+
+        game.appendChild(enemy);
+
+        enemy.dataset.hp = 1;
+
+        enemy.attackLoop = setInterval(() => {
+          playerHP -= 5;
+          document.getElementById('hp').textContent = playerHP;
+
+          if (playerHP <= 0) {
+            alert('💀 Has sido derrotado por el imperio precocinado.');
+            location.reload();
+          }
+        }, 4000);
+
+        enemy.onclick = () => {
+          enemy.remove();
+          clearInterval(enemy.attackLoop);
+          enemiesDefeated++;
+          reputation += 2;
+          coins += 5;
+
+          document.getElementById('kills').textContent = enemiesDefeated;
+
+          if (enemiesDefeated % 5 === 0) {
+            currentLevel++;
+            document.getElementById('lvl').textContent = currentLevel;
+            writeLog('⚔️ Nivel superado. Los enemigos son más fuertes.');
+            spawnWave();
+          }
+        }
+      }
+
+      function spawnWave() {
+        for (let i = 0; i < currentLevel + 2; i++) {
+          setTimeout(spawnEnemy, i * 500);
+        }
+      }
+
+      window.attackEnemy = function() {
+        const enemies = document.querySelectorAll('.enemy');
+
+        enemies.forEach(enemy => {
+          const ex = parseInt(enemy.style.left);
+          const ey = parseInt(enemy.style.top);
+
+          if (Math.abs(ex - px) < 90 && Math.abs(ey - py) < 90) {
+            enemy.click();
+            writeLog('🔥 Ataque paellístico ejecutado.');
+          }
+        });
+      }
+
+      window.specialAttack = function() {
+        writeLog('💥 ¡EL BORNI ACTIVA EL CAÑÓN DE SOCARRAT!');
+
+        document.querySelectorAll('.enemy').forEach(enemy => {
+          enemy.remove();
+          enemiesDefeated++;
+        });
+
+        coins += 20;
+        reputation += 10;
+
+        document.getElementById('kills').textContent = enemiesDefeated;
+      }
+
+      spawnWave();
+    }
+
+    const log = document.getElementById('log');
+    const rice = document.getElementById('rice');
+    const cookBar = document.getElementById('cookBar');
+    const borniSpeech = document.getElementById('borniSpeech');
+    const pechuSpeech = document.getElementById('pechuSpeech');
+    const victory = document.getElementById('victory');
+    const pan = document.getElementById('pan');
+
+    let ingredients = [];
+    let cookLevel = 0;
+    let stirred = false;
+
+    function writeLog(text) {
+      const p = document.createElement('p');
+      p.textContent = '🍴 ' + text;
+      log.prepend(p);
+    }
+
+    function addIngredient(name, emoji) {
+      if (ingredients.includes(name)) {
+        writeLog('Ya has añadido ' + name + '. El Borni te mira raro.');
+        return;
+      }
+
+      ingredients.push(name);
+
+      const item = document.createElement('div');
+      item.className = 'ingredient';
+      item.textContent = emoji;
+      item.style.left = Math.random() * 220 + 30 + 'px';
+      item.style.top = Math.random() * 220 + 30 + 'px';
+
+      pan.appendChild(item);
+
+      if (name === 'arroz') {
+        rice.style.opacity = '1';
+      }
+
+      updateDialogues(name);
+      writeLog('Has añadido ' + name + '.');
+
+      checkVictory();
+    }
+
+    function stirPaella() {
+      stirred = true;
+      pan.style.transform = 'rotate(5deg)';
+
+      setTimeout(() => {
+        pan.style.transform = 'rotate(-5deg)';
+      }, 150);
+
+      setTimeout(() => {
+        pan.style.transform = 'rotate(0deg)';
+      }, 300);
+
+      borniSpeech.textContent = '¡Eso es! Remueve con arte paellístico.';
+      pechuSpeech.textContent = 'La paella hace glup glup. Buena señal.';
+
+      writeLog('Has removido la paella.');
+    }
+
+    function cookPaella() {
+      cookLevel += 15;
+
+      if (cookLevel > 100) {
+        cookLevel = 100;
+      }
+
+      cookBar.style.width = cookLevel + '%';
+
+      if (cookLevel < 40) {
+        pechuSpeech.textContent = 'Todavía le falta caña al fuego.';
+      } else if (cookLevel < 80) {
+        borniSpeech.textContent = 'Empieza a oler espectacular.';
+      } else if (cookLevel < 100) {
+        pechuSpeech.textContent = '¡Cuidado! Estamos entrando en zona socarrat.';
+      } else {
+        borniSpeech.textContent = '¡¡APAGA ESO!!';
+        pechuSpeech.textContent = 'La paella ha evolucionado a carbón ancestral.';
+        pan.style.background = '#111';
+        writeLog('💀 Has quemado la paella.');
+      }
+
+      writeLog('Has subido el fuego.');
+      checkVictory();
+    }
+
+    function updateDialogues(name) {
+      const messages = {
+        aceite: [
+          'Perfecto. El aceite ya baila flamenco en la sartén.',
+          'Nada pega... de momento.'
+        ],
+        pollo: [
+          '¡Dora bien ese pollo!',
+          'Esto ya parece cocina profesional de barrio.'
+        ],
+        judias: [
+          'Las judías entran al combate.',
+          'Verde y elegante. Muy gourmet.'
+        ],
+        arroz: [
+          'El arroz es el corazón de la paella.',
+          'Sin arroz esto era una sopa extraña.'
+        ],
+        azafran: [
+          '¡Colorcito legendario!',
+          'Nivel chef desbloqueado.'
+        ],
+        marisco: [
+          '¡Mariscazo!',
+          'Esto ya vale mínimo 37 euros en restaurante moderno.'
+        ]
+      };
+
+      borniSpeech.textContent = messages[name][0];
+      pechuSpeech.textContent = messages[name][1];
+    }
+
+    function checkVictory() {
+      const needed = ['aceite','pollo','judias','arroz','azafran','marisco'];
+
+      const ready = needed.every(i => ingredients.includes(i));
+
+      if (ready && cookLevel >= 75 && stirred) {
+        setTimeout(() => {
+          victory.style.display = 'flex';
+        }, 600);
+      }
+    }
+
+    function restartGame() {
+      location.reload();
+    }
+
+    writeLog('El Borni y el Pechu te esperan para cocinar.');
+  
+    // ===== NUEVAS MECÁNICAS =====
+
+    let coins = 0;
+    let reputation = 0;
+    let timer = 120;
+    let musicOn = true;
+    let locusts = 100;
+    let valenciaLost = false;
+    let ademuzReached = false;
+
+    const extraPanel = document.createElement('div');
+    extraPanel.className = 'panel';
+    extraPanel.innerHTML = `
+      <h2>📊 Restaurante Paellástico</h2>
+      <p><strong>Monedas:</strong> <span id="coins">0</span> 🪙</p>
+      <p><strong>Fama:</strong> <span id="rep">0</span> ⭐</p>
+      <p><strong>Tiempo:</strong> <span id="timer">120</span>s ⏳</p>
+      <p><strong>Langostas restantes:</strong> <span id="locusts">100</span> 🦗</p>
+      <p><strong>Estado de Valencia:</strong> <span id="valenciaState">Resistiendo ⚔️</span></p>
+      <br>
+      <button onclick="servePaella()">Servir paella 🍽️</button>
+      <button onclick="buyIngredient()">Comprar ingrediente secreto 🎁</button>
+      <button onclick="toggleMusic()">Música valenciana 🎺</button>
+      <br><br>
+      <h3>Pedidos de clientes</h3>
+      <div id="orders"></div>
+    `;
+
+    document.querySelector('.kitchen').appendChild(extraPanel);
+
+    const orders = [
+      'Quiero una paella con mucho marisco 🦐',
+      'Sin quemar, por favor 😰',
+      'Extra de azafrán 🌼',
+      'Que cruja el socarrat 🔥',
+      'Necesito una paella gigante para 14 personas 👨‍👩‍👧‍👦'
+    ];
+
+    const ordersDiv = document.getElementById('orders');
+
+    orders.forEach(order => {
+      const p = document.createElement('p');
+      p.textContent = '🧾 ' + order;
+      ordersDiv.appendChild(p);
+    });
+
+    function updateStats() {
+      document.getElementById('locusts').textContent = locusts;
+      document.getElementById('valenciaState').textContent = valenciaLost ? 'Conquistada ☠️' : 'Resistiendo ⚔️';
+      document.getElementById('coins').textContent = coins;
+      document.getElementById('rep').textContent = reputation;
+      document.getElementById('timer').textContent = timer;
+    }
+
+    function servePaella() {
+      if (cookLevel >= 70 && ingredients.includes('arroz')) {
+        let earned = Math.floor(Math.random() * 30) + 20;
+        coins += earned;
+        reputation += 5;
+
+        borniSpeech.textContent = '¡Servicio premium!';
+        pechuSpeech.textContent = 'Un cliente ha llorado de felicidad.';
+
+        writeLog('Has servido una paella y ganado ' + earned + ' monedas.');
+
+        randomEvent();
+      } else {
+        writeLog('❌ Nadie quiere una paella cruda.');
+      }
+
+      updateStats();
+    }
+
+    function buyIngredient() {
+      if (coins < 15) {
+        writeLog('💸 Necesitas más monedas.');
+        return;
+      }
+
+      coins -= 15;
+
+      const secrets = ['🦑 Calamar legendario','🍋 Limón turbo','🌶️ Pimiento explosivo','🧄 Ajo ancestral'];
+      const chosen = secrets[Math.floor(Math.random() * secrets.length)];
+
+      writeLog('Has comprado: ' + chosen);
+      reputation += 2;
+
+      borniSpeech.textContent = 'Eso le da sabor del bueno.';
+
+      updateStats();
+    }
+
+    function randomEvent() {
+      const events = [
+        '🐈 Un gato intenta robar una gamba.',
+        '🌧️ Empieza a llover pero el Borni protege la paella.',
+        '🎺 Un músico callejero aumenta el ambiente.',
+        '👵 Una abuela valenciana aprueba tu técnica.',
+        '🔥 El fuego pega un susto monumental.'
+      ];
+
+      const event = events[Math.floor(Math.random() * events.length)];
+      writeLog(event);
+    }
+
+    function fightLocusts() {
+      const damage = Math.floor(Math.random() * 20) + 5;
+      locusts -= damage;
+
+      if (locusts < 0) {
+        locusts = 0;
+      }
+
+      writeLog('⚔️ Has derrotado ' + damage + ' langostas africanas.');
+
+      if (locusts <= 0) {
+        borniSpeech.textContent = '¡Las langostas han caído!';
+        pechuSpeech.textContent = 'Pero Valencia ya está perdida...';
+      }
+
+      updateStats();
+    }
+
+    function travelToAdemuz() {
+      if (!ingredients.includes('arroz')) {
+        writeLog('🚫 Necesitas arroz para viajar a Ademuz.');
+        return;
+      }
+
+      ademuzReached = true;
+      reputation += 10;
+
+      borniSpeech.textContent = '¡Hemos llegado a Ademuz!';
+      pechuSpeech.textContent = 'El último bastión de la paella.';
+
+      writeLog('🏔️ Escapáis hacia Ademuz con las últimas semillas de arroz.');
+      updateStats();
+    }
+
+    function toggleMusic() {
+      musicOn = !musicOn;
+
+      if (musicOn) {
+        writeLog('🎶 Suena música festiva valenciana.');
+      } else {
+        writeLog('🔇 El Pechu ha apagado la música.');
+      }
+    }
+
+    setInterval(() => {
+      timer--;
+      updateStats();
+
+      if (timer <= 20) {
+        pechuSpeech.textContent = '¡Nos quedamos sin tiempo!';
+      }
+
+      if (timer === 50 && !valenciaLost) {
+        valenciaLost = true;
+
+        writeLog('☠️ Valencia ha sido conquistada por los villanos.');
+        writeLog('❄️ Congelín congela los restaurantes tradicionales.');
+        writeLog('📺 Chef sin Alma impone arroz instantáneo obligatorio.');
+        writeLog('👑 La Marquesa del Microondas domina la ciudad.');
+
+        borniSpeech.textContent = 'No hemos podido salvar Valencia...';
+        pechuSpeech.textContent = 'La esperanza vive en Ademuz.';
+
+        updateStats();
+      }
+
+      if (timer <= 0) {
+        timer = 0;
+        writeLog('⏰ El concurso de paellas ha terminado.');
+
+        if (ademuzReached) {
+          victory.style.display = 'flex';
+        }
+      }
+    }, 1000);
+
+    // ===== MINIJUEGO DE SOCARRAT =====
+
+    const miniButton = document.createElement('button');
+    miniButton.textContent = 'Minijuego Socarrat ⚡';
+    miniButton.onclick = socarratGame;
+
+    document.querySelector('.ingredients').appendChild(miniButton);
+
+    function socarratGame() {
+      const number = Math.floor(Math.random() * 3) + 1;
+      const guess = prompt('Adivina el número secreto del socarrat (1-3)');
+
+      if (parseInt(guess) === number) {
+        writeLog('🔥 ¡SOCARRAT PERFECTO! +10 monedas');
+        coins += 10;
+        reputation += 4;
+      } else {
+        writeLog('💨 El socarrat se fue a otra dimensión.');
+      }
+
+      updateStats();
+    }
+
+    // ===== CLIMA DINÁMICO =====
+
+    setInterval(() => {
+      const weather = ['☀️ Solazo','🌤️ Brisa buena','🌧️ Lluvia ligera','🌪️ Viento sospechoso'];
+      const chosen = weather[Math.floor(Math.random() * weather.length)];
+      writeLog('Clima actual: ' + chosen);
+    }, 25000);
+
+    // ===== LOGROS =====
+
+    function checkAchievements() {
+      if (coins >= 100) {
+        writeLog('🏆 Logro desbloqueado: Magnate de la Paella');
+      }
+
+      if (reputation >= 20) {
+        writeLog('🌟 Logro desbloqueado: Maestro Arrocero');
+      }
+    }
+
+    setInterval(checkAchievements, 8000);
+
+    updateStats();
+  </script>
+</body>
+</html>
